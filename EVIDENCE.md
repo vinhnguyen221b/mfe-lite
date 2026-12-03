@@ -467,3 +467,27 @@ The lab, driven in headless Chrome on production:
 On `/horizontal`, from an empty browser profile: the blog's Like button reports `data-store="shell"`, and two clicks take the
 button, the header pill and the saved count to 2. No script errors. The only console entry is a 404 for `/favicon.ico`, which
 this repo does not ship.
+
+## Black-and-white restyle, one colour language (2026-12-03)
+
+Commit `a1bca9a`. The site drops the blueprint grid for a white page (black in dark mode), both apps load Geist and
+Geist Mono through `next/font`, and the lab loads the same faces. Shell is blue and blog is amber on the site, in the
+docs figures and in the lab; the lab marks the browser and shared state in purple. Nothing about routing, the remote
+components or the likes store changed.
+
+Before the push: `pnpm typecheck`, `pnpm test` (12 passed) and `pnpm build` (both apps).
+
+On production after both projects deployed:
+
+```
+/, /horizontal            200, x-mfe-zone: shell
+/blog, /docs, /docs/state 200, x-mfe-zone: blog
+/horizontal HTML: data-remote="latest-posts" and data-remote="reactions", as before
+shared stylesheet: --paper:#fff and --shell:#0068d6 (dark: #0a0a0a and #52a8ff)
+font file under /vc-ap-5d190e/_next/static/…: 200
+/lab.html links Geist and Geist Mono
+```
+
+On `/horizontal` in a browser: the blog's cards inside their Shadow DOM render in Geist (the font variables are set on
+the shell's `<html>` and inherited). The blog's Like button reports `data-store="shell"`, and one click takes the header
+pill from 0 to 1. No console errors.
