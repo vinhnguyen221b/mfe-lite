@@ -1,4 +1,4 @@
-// Diagrams for the docs. Colours follow the legend on /horizontal: shell = teal solid, blog = amber dashed.
+// Diagrams for the docs. Colours follow the legend on /horizontal: shell = blue solid, blog = amber dashed.
 
 export type FigureId = "likes-same-page" | "likes-between-pages";
 
