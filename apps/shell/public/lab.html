@@ -455,7 +455,7 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
   <div class="sheet-head">
     <span class="eyebrow"><svg class="ic"><use href="#i-layers"/></svg>1 · Overview</span>
     <h2>Two ways to split one website.</h2>
-    <p class="lead">MFE Lite is two Next.js apps, a <strong>shell</strong> and a <strong>blog</strong>, deployed as two Vercel projects behind one domain, <code>mfe-lite-shell.vercel.app</code>. They share the site in two ways: <strong>by URL</strong> (vertical) and <strong>inside a page</strong> (horizontal). Switch between them below, then see how to choose between them.</p>
+    <p class="lead">Teams can share one site in two ways: <strong>by URL</strong> (vertical) or <strong>inside a page</strong> (horizontal). Picture an online store: the shop team owns <code>/shop</code> as an app of its own (vertical), and its cart button sits on every page of the site (horizontal). MFE Lite is a small real site that does both: two Next.js apps, a <strong>shell</strong> and a <strong>blog</strong>, deployed as two Vercel projects behind one domain, <code>mfe-lite-shell.vercel.app</code>. Switch between the two splits below, then see how to choose between them.</p>
   </div>
 
   <div class="explorer" id="ex">
@@ -500,6 +500,7 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
         <tr><th scope="row">The unit</th><td class="v">a URL: a whole page belongs to one app</td><td class="h">a component: one page holds pieces from both apps</td></tr>
         <tr><th scope="row">Who decides</th><td class="v">Vercel's routing, reading <code>microfrontends.json</code></td><td class="h">the shell's page, with <code>&lt;ConsumeRemoteComponent&gt;</code></td></tr>
         <tr><th scope="row">When</th><td class="v">before any app code runs</td><td class="h">while the shell renders the page, on every request</td></tr>
+        <tr><th scope="row">Typical example</th><td class="v">an online store whose <code>/shop</code> and <code>/checkout</code> are apps of their own</td><td class="h">the shop's cart button on every page of the store</td></tr>
         <tr><th scope="row">In MFE Lite</th><td class="v"><code>/blog</code>, <code>/docs</code> → blog; every other path → shell</td><td class="h"><code>/horizontal</code>: the shell's page with two blog cards</td></tr>
         <tr><th scope="row">The browser runs</th><td class="v">one app's JavaScript per page</td><td class="h">both apps' JavaScript on one page (React is shared)</td></tr>
         <tr><th scope="row">Shared at run time</th><td class="v">only the domain, so cookies and browser storage; code is shared at build time, through packages</td><td class="h">one document and one runtime: React, plus the modules both apps list as shared</td></tr>
@@ -559,13 +560,13 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
   <div class="sheet-head">
     <span class="eyebrow"><svg class="ic"><use href="#i-split"/></svg>2 · Vertical · split by URL</span>
     <h2>Every URL belongs to exactly one app.</h2>
-    <p class="lead">Vercel reads one routing table and sends each request to the project that owns its path, before any app code runs. Neither app ever forwards a request to the other.</p>
+    <p class="lead">The idea first, in the three cards below; then how MFE Lite does it, piece by piece. Vercel reads one routing table and sends each request to the project that owns its path, before any app code runs. Neither app ever forwards a request to the other.</p>
   </div>
 
   <div class="grid cols-3">
-    <div class="card"><h3><svg class="ic"><use href="#i-route"/></svg>How it is composed</h3><p class="muted">A router in front of the apps picks one app for each request, by path. That app returns the whole document. Here the router is Vercel's routing layer.</p></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-route"/></svg>How it is composed</h3><p class="muted">A router in front of the apps picks one app for each request, by path. That app returns the whole document. On Vercel the router is the routing layer of a microfrontends group.</p></div>
     <div class="card"><h3><svg class="ic"><use href="#i-link"/></svg>What the apps share</h3><p class="muted">A domain, so cookies and browser storage. Code only at build time, through <code>packages/ui</code>. No memory at run time: every page load starts fresh.</p></div>
-    <div class="card"><h3><svg class="ic"><use href="#i-user"/></svg>Where it fits</h3><p class="muted">Teams that own whole sections of a site: marketing, docs, a dashboard, checkout. Not pages that need pieces from several teams.</p></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-user"/></svg>Where it fits</h3><p class="muted">Teams that own whole sections of a site: marketing, docs, a dashboard, checkout. In an online store, the shop team owns <code>/shop</code> and <code>/cart</code>. Not pages that need pieces from several teams.</p></div>
   </div>
 
   <div class="subhead"><h3><span class="k">A</span>How it's set up</h3><p>Five pieces, in the order you would add them. Pick one to see the code.</p></div>
@@ -687,13 +688,13 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
   <div class="sheet-head">
     <span class="eyebrow"><svg class="ic"><use href="#i-panel"/></svg>3 · Horizontal · split inside a page</span>
     <h2>One page, pieces from two apps.</h2>
-    <p class="lead">By the routing table, <a href="https://mfe-lite-shell.vercel.app/horizontal"><code>/horizontal</code></a> is the shell's page. But two of its cards are built and deployed by the blog: the shell's server fetches them from the blog while it renders, on every request, and sends one page.</p>
+    <p class="lead">The idea first, in the three cards below; then MFE Lite's own page. By the routing table, <a href="https://mfe-lite-shell.vercel.app/horizontal"><code>/horizontal</code></a> is the shell's page. But two of its cards are built and deployed by the blog: the shell's server fetches them from the blog while it renders, on every request, and sends one page.</p>
   </div>
 
   <div class="grid cols-3">
     <div class="card"><h3><svg class="ic"><use href="#i-panel"/></svg>How it is composed</h3><p class="muted">A host page leaves slots. Another app renders the component for each slot and deploys it on its own. Here the shell's server fetches the blog's components while it renders.</p></div>
     <div class="card"><h3><svg class="ic"><use href="#i-link"/></svg>What the apps share</h3><p class="muted">One document and one runtime: React, plus every module both apps list as shared. That list is a contract between two deployments.</p></div>
-    <div class="card"><h3><svg class="ic"><use href="#i-user"/></svg>Where it fits</h3><p class="muted">A piece that sits on other teams' pages and must change without their redeploy: a header for many apps, a cart, recommendations.</p></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-user"/></svg>Where it fits</h3><p class="muted">A piece that sits on other teams' pages and must change without their redeploy: a header for many apps, recommendations. In an online store, the shop's cart button on the home page.</p></div>
   </div>
 
   <div class="subhead"><h3><span class="k">A</span>How it's set up</h3><p>The blog exposes, the routing table connects, the shell consumes. Pick a piece to see the code.</p></div>
@@ -880,7 +881,7 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
   <div class="sheet-head">
     <span class="eyebrow"><svg class="ic"><use href="#i-heart"/></svg>4 · State · what two apps can share</span>
     <h2>Where a shared value lives decides how far it reaches.</h2>
-    <p class="lead">A move between the shell and the blog is a full page load, and a page load throws away everything in memory. So the first question about any shared value is where it is kept. There are five places.</p>
+    <p class="lead">A move between two zones is a full page load, and a page load throws away everything in memory. In an online store, a visitor adds shoes on a shop page and returns to the home page: where does the cart count in the header come from? So the first question about any shared value is where it is kept. There are five places.</p>
   </div>
 
   <div class="subhead"><h3><span class="k">A</span>Five places, three distances</h3><p>The shell's page holds a count. Each row keeps it in a different place. Choose how far the count has to travel, then press Send and see which rows deliver it.</p></div>
@@ -1957,21 +1958,21 @@ it("leaves a consumer from a separate copy disconnected", async () => {
     pkg: {
       what: 'You change the shared header in <code>packages/ui</code>.',
       title: 'Workspace package: the same code, built into every app',
-      kv: [['What is shared', 'source code, at build time'], ['A change goes live when', 'every app that uses it redeploys'], ['Cost at run time', 'none'], ['Use it for', 'a design system, a header, helpers'], ['In MFE Lite', '<code>packages/ui</code>: the header, <code>Link</code>, the badges']],
+      kv: [['What is shared', 'source code, at build time'], ['A change goes live when', 'every app that uses it redeploys'], ['Cost at run time', 'none'], ['Use it for', 'a design system, a header, helpers'], ['In a store', 'buttons, the header, a price formatter'], ['In MFE Lite', '<code>packages/ui</code>: the header, <code>Link</code>, the badges']],
       build: ['shell', 'blog'],
       done: ['Both projects build', 'The header lives in a package that both apps bundle, so the commit affects both. Each app shows the new header only after its own deployment; until both are live, the two apps can show different versions of it.']
     },
     zone: {
       what: 'You change a page under <code>apps/blog/app/blog</code>.',
       title: 'Vertical zone: whole pages, deployed alone',
-      kv: [['What is shared', 'a domain, routed by path'], ['A change goes live when', 'that zone deploys'], ['Cost at run time', 'a full page load at the zone\'s edge'], ['Use it for', 'a section with its own team'], ['In MFE Lite', '<code>/blog</code> and <code>/docs</code>. <button class="linkish" type="button" data-go="vertical">See Vertical →</button>']],
+      kv: [['What is shared', 'a domain, routed by path'], ['A change goes live when', 'that zone deploys'], ['Cost at run time', 'a full page load at the zone\'s edge'], ['Use it for', 'a section with its own team'], ['In a store', '<code>/shop</code> and <code>/checkout</code>'], ['In MFE Lite', '<code>/blog</code> and <code>/docs</code>. <button class="linkish" type="button" data-go="vertical">See Vertical →</button>']],
       build: ['blog'],
       done: ['Only the blog builds', 'The commit touches nothing the shell uses, so Vercel skips the shell. The blog\'s pages show the change; the shell keeps serving the deployment it has.']
     },
     remote: {
       what: 'You change a card under <code>apps/blog/app/components</code>.',
       title: 'Remote component: a piece of another team\'s page',
-      kv: [['What is shared', 'a page and its runtime'], ['A change goes live when', 'the remote deploys; hosts stay as they are'], ['Cost at run time', 'more JavaScript, and two running apps that depend on each other'], ['Use it for', 'a piece that sits on many teams\' pages'], ['In MFE Lite', 'the two cards on <code>/horizontal</code>. <button class="linkish" type="button" data-go="horizontal">See Horizontal →</button>']],
+      kv: [['What is shared', 'a page and its runtime'], ['A change goes live when', 'the remote deploys; hosts stay as they are'], ['Cost at run time', 'more JavaScript, and two running apps that depend on each other'], ['Use it for', 'a piece that sits on many teams\' pages'], ['In a store', 'the cart button on every page'], ['In MFE Lite', 'the two cards on <code>/horizontal</code>. <button class="linkish" type="button" data-go="horizontal">See Horizontal →</button>']],
       build: ['blog'],
       done: ['Only the blog builds, and the shell\'s page changes', 'Vercel skips the shell. Yet the shell\'s <code>/horizontal</code> shows the new card on the next request, because the shell fetches the card from the blog every time it renders the page.']
     }

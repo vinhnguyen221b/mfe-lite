@@ -11,8 +11,10 @@ export type Block =
   | { list: string[] }
   | { figure: "likes-same-page" | "likes-between-pages"; caption: string };
 
+// Theory uses a made-up online store; the example articles are about MFE Lite itself.
 export type Doc = {
   slug: string;
+  part: "theory" | "example";
   title: string;
   summary: string;
   blocks: Block[];
@@ -21,7 +23,129 @@ export type Doc = {
 
 export const DOCS: Doc[] = [
   {
+    slug: "two-splits",
+    part: "theory",
+    title: "Two ways to split a frontend",
+    summary: "Vertical and horizontal in theory, with an online store as the example: how each is composed, what the apps share, whom it fits, and how to choose.",
+    blocks: [
+      {
+        p: "Three questions describe any way of splitting a frontend between teams: where it is composed, what the apps share at run time, and whom it fits. This page answers them for both splits, before any of MFE Lite's own code.",
+      },
+      {
+        p: "The example here is made up, and typical: an online store at `acme.com`. One team builds the site (the home page and the content pages) as an app called `web`. Another team builds the shopping pages as an app called `shop`.",
+      },
+      { h: "Vertical: every page has one owner" },
+      {
+        list: [
+          "Composed in front of the apps. A router picks one app for each request, by path, and that app returns the whole document. On Vercel the router is the microfrontends routing layer, and one file, `microfrontends.json`, lists which app owns which paths.",
+          "Shared at run time: only the domain, so cookies and browser storage. Code is shared at build time, through packages. Memory is not shared at all.",
+          "The boundary is a navigation: a link into the other app is a full page load.",
+          "It fits teams that own whole sections of a site: marketing, docs, a dashboard, checkout.",
+        ],
+      },
+      {
+        p: "In the store: `/shop` and `/cart` belong to `shop`, and every other path belongs to `web`. A click from the home page to `/shop` loads a new document from another deployment; a click from `/shop` to `/shop/shoes` stays inside one app. The visitor sees `acme.com` the whole time.",
+      },
+      { h: "On Vercel: a group, a default app, child apps" },
+      {
+        list: [
+          "Each app is its own Vercel project, with its own builds, deployments and rollbacks. A microfrontends group puts the projects behind one domain.",
+          "The default app owns the domain and the routing file, and answers every path that no child app claims. In the store that is `web`.",
+          "A child app answers only the paths the file gives it. In the store that is `shop`.",
+          "Routing runs before any app code: before headers, redirects and the proxy. The default app's proxy never runs for a child's paths.",
+          "With one project setting, Vercel skips a project that a commit does not affect. A change only under `apps/shop` builds only `shop`, while a change to a package both apps use builds both.",
+        ],
+      },
+      { h: "Horizontal: one page, several owners" },
+      {
+        list: [
+          "Composed inside the page. A host page leaves slots, and another app renders the component for each slot and deploys it on its own.",
+          "Shared at run time: one document and one runtime. That means React, plus every module both apps list as shared, and that list is a contract between two deployments.",
+          "The boundary is inside the page: nothing reloads, but every slot needs a fallback for when the other app is down.",
+          "It fits a piece that sits on other teams' pages and must change without their redeploy: a header for many apps, a cart, recommendations.",
+        ],
+      },
+      {
+        p: "In the store: the home page belongs to `web`, but its cart button and its \"Featured products\" row are built and deployed by `shop`. When the shop team changes the cart button, the home page shows the new one on the next request, and `web` does not redeploy. On Vercel this is done with the `remote-components` library, which is still at 0.x.",
+      },
+      { h: "Three ways to share a piece of UI" },
+      {
+        list: [
+          "A workspace package shares source code at build time. A change goes live when every app that uses it redeploys, and it costs nothing at run time. In the store: buttons, the header, a price formatter.",
+          "A vertical zone shares a domain, routed by path. A change goes live when that zone deploys, and the cost is a full page load at the zone's edge. In the store: `/shop` and `/checkout`.",
+          "A remote component shares a page and its runtime. A change goes live when the remote deploys, while the hosts stay as they are. The cost is more JavaScript and two running apps that depend on each other. In the store: the cart button on every page.",
+        ],
+      },
+      {
+        p: "Rule of thumb: take the first of the three that gives the independence you need. That is also Vercel's guidance: start vertical, share code through workspace packages, and reach for horizontal only when a piece must update without redeploying the pages that show it.",
+      },
+      { h: "The same ideas in MFE Lite" },
+      {
+        p: "MFE Lite is a real site that checks this theory. Its shell plays the part of `web`, and this blog project plays the part of `shop`.",
+      },
+      {
+        list: [
+          "Vertical: `/blog` and `/docs` belong to the blog, and every other path belongs to the shell. See \"Routing\" and \"Links and assets across zones\".",
+          "Horizontal: the shell's `/horizontal` page holds two components that the blog builds and deploys. See \"One page, two deployments\".",
+          "A workspace package: `packages/ui`, with the header, `Link` and the badges.",
+        ],
+      },
+    ],
+    seeAlso: [{ href: "/lab.html#choose", label: "Lab: which one do you need?" }],
+  },
+  {
+    slug: "state",
+    part: "theory",
+    title: "Where shared state can live",
+    summary: "Five places to keep a value that two apps share, how far each one reaches, and five cases from an online store.",
+    blocks: [
+      {
+        p: "Take the online store from \"Two ways to split a frontend\": `web` owns the home page and `shop` owns `/shop` and `/cart`. A visitor adds shoes to the cart on a shop page, then goes back to the home page. Where does the cart count in the header come from? A move between two zones is a full page load, and a page load discards everything in memory. So the first question about any value two apps share is where it is kept.",
+      },
+      { h: "Five places" },
+      {
+        list: [
+          "Memory (React state, context, module variables): it ends with the page, and the next page starts empty. Good for live UI on one page.",
+          "The URL (path and query): it travels with every link, and every zone's server and client can read it. Good for filters, selection and deep links. It is public, so nothing sensitive goes there.",
+          "Browser storage (`localStorage`, IndexedDB): all zones are one origin, so they read the same keys, but only client code can. Good for preferences and drafts.",
+          "A cookie on the shared domain: the browser sends it with every request, so every zone's server can read it and render the right HTML the first time. Good for a session, a language, a theme.",
+          "A server (an API in front of a database): any zone, any device, any visitor. The source of truth.",
+        ],
+      },
+      {
+        p: "Between zones, memory never crosses. On one page, two apps can share memory too, but only through a module both load as one copy. Browser storage and cookies stay in the browser that wrote them; only a server reaches another visitor.",
+      },
+      { h: "Five cases" },
+      { p: "For each case ask two questions: where does the truth live, and how does each app get it?" },
+      {
+        list: [
+          "Who is signed in to the store: a session cookie on the shared domain. Every zone checks the session itself, through one shared auth package, because each app's proxy sees only its own paths.",
+          "The cart count in the header: a server API that the shop team owns. Each zone's header calls the API; `web` never reads the shop's database.",
+          "Theme, language, consent: a cookie. Each zone's server reads it and renders the right HTML the first time. Kept only in `localStorage`, the page would flash.",
+          "Filters, search, the selected item: the URL, as in `/shop?size=42`. Links carry it between zones, the Back button works, and there is nothing to synchronise.",
+          "Two widgets on one page that react to each other, such as an Add to cart button and the mini cart beside it: memory, as one shared context or a browser event. Both apps load one copy of the module, or agree on the event's name and payload.",
+        ],
+      },
+      {
+        p: "The sign-in case follows Vercel's microfrontends documentation. The other four are common practice, not something this demo tests: MFE Lite has no sign-in and no server store. It implements the last case with a Like button instead of a cart, described in \"Sharing state between zones\".",
+      },
+      { h: "Three things to avoid" },
+      {
+        list: [
+          "`localStorage` as the main channel between apps: a server cannot read it, and nothing says who owns a key.",
+          "One global store that every app reads and writes: it ties the apps' releases together again.",
+          "One zone reading another team's database: the owning team's API is the boundary.",
+        ],
+      },
+      {
+        p: "The rule behind every case: decide where the truth lives first, then how each page gets a copy.",
+      },
+    ],
+    seeAlso: [{ href: "/lab.html#state", label: "Lab: five places, three distances" }],
+  },
+  {
     slug: "getting-started",
+    part: "example",
     title: "Getting started",
     summary: "Run both zones locally behind one proxy and check which zone answered.",
     blocks: [
@@ -50,53 +174,8 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: "two-splits",
-    title: "Two ways to split a frontend",
-    summary: "Vertical and horizontal in theory: how each is composed, what the apps share, whom it fits, and how to choose.",
-    blocks: [
-      {
-        p: "Three questions describe any way of splitting a frontend between teams: where it is composed, what the apps share at run time, and whom it fits. MFE Lite shows both splits; this page is the theory behind them.",
-      },
-      { h: "Vertical: every page has one owner" },
-      {
-        list: [
-          "Composed in front of the apps. A router picks one app for each request, by path, and that app returns the whole document. On Vercel the router is the microfrontends routing layer.",
-          "Shared at run time: only the domain, so cookies and browser storage. Code is shared at build time, through packages. Memory is not shared at all.",
-          "The boundary is a navigation: a link into the other app is a full page load.",
-          "It fits teams that own whole sections of a site: marketing, docs, a dashboard, checkout.",
-        ],
-      },
-      {
-        p: "In MFE Lite: `/blog` and `/docs` belong to this blog project, and every other path belongs to the shell. The next two articles show how.",
-      },
-      { h: "Horizontal: one page, several owners" },
-      {
-        list: [
-          "Composed inside the page. A host page leaves slots, and another app renders the component for each slot and deploys it on its own.",
-          "Shared at run time: one document and one runtime. That means React, plus every module both apps list as shared, and that list is a contract between two deployments.",
-          "The boundary is inside the page: nothing reloads, but every slot needs a fallback for when the other app is down.",
-          "It fits a piece that sits on other teams' pages and must change without their redeploy: a header for many apps, a cart, recommendations.",
-        ],
-      },
-      {
-        p: "In MFE Lite: the shell's `/horizontal` page holds two components that this blog project builds and deploys.",
-      },
-      { h: "Three ways to share a piece of UI" },
-      {
-        list: [
-          "A workspace package shares source code at build time. A change goes live when every app that uses it redeploys, and it costs nothing at run time. Here: `packages/ui`, with the header, `Link` and the badges.",
-          "A vertical zone shares a domain, routed by path. A change goes live when that zone deploys, and the cost is a full page load at the zone's edge. Here: `/blog` and `/docs`.",
-          "A remote component shares a page and its runtime. A change goes live when the remote deploys, while the hosts stay as they are. The cost is more JavaScript and two running apps that depend on each other. Here: the two cards on `/horizontal`.",
-        ],
-      },
-      {
-        p: "Rule of thumb: take the first of the three that gives the independence you need. That is also Vercel's guidance: start vertical, share code through workspace packages, and reach for horizontal only when a piece must update without redeploying the pages that show it.",
-      },
-    ],
-    seeAlso: [{ href: "/lab.html#choose", label: "Lab: which one do you need?" }],
-  },
-  {
     slug: "routing",
+    part: "example",
     title: "Routing",
     summary: "How one domain is split between two apps, decided before any app code runs.",
     blocks: [
@@ -132,6 +211,7 @@ export const DOCS: Doc[] = [
   },
   {
     slug: "links-and-assets",
+    part: "example",
     title: "Links and assets across zones",
     summary: "What happens when a link crosses from one app to the other, and why the two apps' files never collide.",
     blocks: [
@@ -165,6 +245,7 @@ export const DOCS: Doc[] = [
   },
   {
     slug: "horizontal",
+    part: "example",
     title: "One page, two deployments",
     summary: "How the shell's /horizontal page embeds components that the blog builds and deploys.",
     blocks: [
@@ -217,56 +298,8 @@ export const DOCS: Doc[] = [
     ],
   },
   {
-    slug: "state",
-    title: "Where shared state can live",
-    summary: "Five places to keep a value that two apps share, how far each one reaches, and five cases from real projects.",
-    blocks: [
-      {
-        p: "A move between the shell and the blog is a full page load, and a page load discards everything in memory. So the first question about any value two apps share is where it is kept.",
-      },
-      { h: "Five places" },
-      {
-        list: [
-          "Memory (React state, context, module variables): it ends with the page, and the next page starts empty. Good for live UI on one page.",
-          "The URL (path and query): it travels with every link, and every zone's server and client can read it. Good for filters, selection and deep links. It is public, so nothing sensitive goes there.",
-          "Browser storage (`localStorage`, IndexedDB): all zones are one origin, so they read the same keys, but only client code can. Good for preferences and drafts.",
-          "A cookie on the shared domain: the browser sends it with every request, so every zone's server can read it and render the right HTML the first time. Good for a session, a language, a theme.",
-          "A server (an API in front of a database): any zone, any device, any visitor. The source of truth.",
-        ],
-      },
-      {
-        p: "Between zones, memory never crosses. On one page, two apps can share memory too, but only through a module both load as one copy. Browser storage and cookies stay in the browser that wrote them; only a server reaches another visitor.",
-      },
-      { h: "Five cases" },
-      { p: "For each case ask two questions: where does the truth live, and how does each app get it?" },
-      {
-        list: [
-          "Who is signed in: a session cookie on the shared domain. Every zone checks the session itself, through one shared auth package, because each app's proxy sees only its own paths.",
-          "A cart or notification count in the header: a server API that one team owns. Each zone's header calls the API; no zone reads another team's database.",
-          "Theme, language, consent: a cookie. Each zone's server reads it and renders the right HTML the first time. Kept only in `localStorage`, the page would flash.",
-          "Filters, search, the selected item: the URL. Links carry it between zones, the Back button works, and there is nothing to synchronise.",
-          "Two widgets on one page that react to each other: memory, as one shared context or a browser event. Both apps load one copy of the module, or agree on the event's name and payload.",
-        ],
-      },
-      {
-        p: "The sign-in case follows Vercel's microfrontends documentation. The other four are common practice, not something this demo tests: MFE Lite has no sign-in and no server store. It implements the last case, described in the next article.",
-      },
-      { h: "Three things to avoid" },
-      {
-        list: [
-          "`localStorage` as the main channel between apps: a server cannot read it, and nothing says who owns a key.",
-          "One global store that every app reads and writes: it ties the apps' releases together again.",
-          "One zone reading another team's database: the owning team's API is the boundary.",
-        ],
-      },
-      {
-        p: "The rule behind every case: decide where the truth lives first, then how each page gets a copy.",
-      },
-    ],
-    seeAlso: [{ href: "/lab.html#state", label: "Lab: five places, three distances" }],
-  },
-  {
     slug: "shared-state",
+    part: "example",
     title: "Sharing state between zones",
     summary: "How a Like in a blog component writes into a React context that the shell owns, and how the count survives page loads.",
     blocks: [
@@ -343,6 +376,7 @@ export const DOCS: Doc[] = [
   },
   {
     slug: "deploy",
+    part: "example",
     title: "Deploying on Vercel Hobby",
     summary: "Two projects, one group, and the limits and surprises of the free plan.",
     blocks: [

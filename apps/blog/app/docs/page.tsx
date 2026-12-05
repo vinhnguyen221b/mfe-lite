@@ -1,20 +1,44 @@
 import Link from "next/link";
-import { DOCS } from "@/lib-posts";
+import { DOCS, type Doc } from "@/lib-posts";
 
 export const metadata = { title: "Docs" };
 
 // /docs is owned by the blog zone: Vercel routes it here and the shell never sees these requests.
+function Articles({ docs, start }: { docs: Doc[]; start: number }) {
+  return (
+    <ul className="index" style={{ counterReset: `idx ${start}` }}>
+      {docs.map((d) => (
+        <li key={d.slug}>
+          <Link href={`/docs/${d.slug}`}>
+            <strong>{d.title}</strong>
+            <span>{d.summary}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Docs() {
+  const theory = DOCS.filter((d) => d.part === "theory");
+  const example = DOCS.filter((d) => d.part === "example");
   return (
     <>
       <header className="page-head">
         <span className="eyebrow">Vertical split · blog zone</span>
         <h1>Docs</h1>
         <p className="lead">
-          MFE Lite shows four things and nothing else. The first three split the site by path (vertical); the fourth puts
-          both apps on one page (horizontal).
+          Theory first, then the example. The theory explains microfrontends on Vercel, vertical and horizontal, with a
+          made-up online store. The example is MFE Lite, this site, which checks the theory on a live deployment.
         </p>
       </header>
+      <h2 className="section-title">Theory</h2>
+      <Articles docs={theory} start={0} />
+      <h2 className="section-title">The example: MFE Lite</h2>
+      <p>
+        MFE Lite shows four things and nothing else. The first three split the site by path (vertical); the fourth puts
+        both apps on one page (horizontal).
+      </p>
       <ol className="spec grid grid-2">
         <li className="card">
           <strong>One domain</strong>
@@ -41,17 +65,7 @@ export default function Docs() {
           </span>
         </li>
       </ol>
-      <h2 className="section-title">Articles</h2>
-      <ul className="index">
-        {DOCS.map((d) => (
-          <li key={d.slug}>
-            <Link href={`/docs/${d.slug}`}>
-              <strong>{d.title}</strong>
-              <span>{d.summary}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Articles docs={example} start={theory.length} />
       <p className="card muted small">
         This page is served by the <strong>blog</strong> project: Vercel sends <code>/docs</code> here directly, so the
         shell&apos;s proxy never runs for it. Diagrams and step-by-step request traces are in the{" "}

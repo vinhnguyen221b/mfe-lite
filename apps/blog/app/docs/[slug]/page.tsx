@@ -61,7 +61,7 @@ export default async function Doc({ params }: PageProps<"/docs/[slug]">) {
         ← All docs
       </Link>
       <span className="eyebrow">
-        Docs · {String(index + 1).padStart(2, "0")} of {String(DOCS.length).padStart(2, "0")}
+        {doc.part === "theory" ? "Theory" : "MFE Lite"} · {String(index + 1).padStart(2, "0")} of {String(DOCS.length).padStart(2, "0")}
       </span>
       <h1>{doc.title}</h1>
       <p className="lead">{doc.summary}</p>
