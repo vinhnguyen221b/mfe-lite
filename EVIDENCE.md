@@ -491,3 +491,26 @@ font file under /vc-ap-5d190e/_next/static/…: 200
 On `/horizontal` in a browser: the blog's cards inside their Shadow DOM render in Geist (the font variables are set on
 the shell's `<html>` and inherited). The blog's Like button reports `data-store="shell"`, and one click takes the header
 pill from 0 to 1. No console errors.
+
+## Docs and lab: theory first, with a store example (2026-12-05)
+
+Commit `71d13a5`. The two theory articles (`two-splits` and `state`) now come first in `/docs` and explain both splits
+with a made-up online store, `acme.com`, split into `web` and `shop`. The docs index lists them under "Theory" and the
+six MFE Lite articles under "The example: MFE Lite". The lab's theory text gains the same example; its simulations
+still show MFE Lite. No routing, component or store code changed.
+
+Before the push: `pnpm typecheck`, `pnpm test` and `pnpm build` (both apps).
+
+On production after both projects deployed:
+
+```
+/                         x-mfe-zone: shell
+/docs/two-splits          200, x-mfe-zone: blog, eyebrow "Theory · 01 of 08", names acme.com
+/docs/state               asks where the cart count comes from
+/docs                     has the heading "The example: MFE Lite"
+the six MFE Lite articles 200 each
+/horizontal HTML: data-remote="latest-posts" and data-remote="reactions", as before
+/lab.html                 has the "Typical example" row and three "In a store" rows
+```
+
+The commit touched both apps (`apps/blog` for the docs, `apps/shell` for the lab), so both projects built.
