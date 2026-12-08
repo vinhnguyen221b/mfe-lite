@@ -593,3 +593,34 @@ chunks.
 
 Not covered: preview deployments (Deployment Protection blocks cross-origin fetches there); widgets-down on production;
 a same-site production pair (e.g. `www.` and `widgets.` of one domain).
+
+## Docs: a remote on another domain (2026-12-08)
+
+Commit `aade0df`. README and `docs/architecture.md` gain the section "A remote on another domain"; `/docs` gains a ninth
+article, `cross-origin`, after `horizontal`, and `two-splits` gains "Same domain or another domain". The shell's home
+page links `/cross-origin`, `/cross-origin` links its docs article and the lab, and the lab's Horizontal sheet gains
+section E (`#cross-origin`). The slides README and PPTX snapshot follow the 29-slide deck. No routing, component or CORS
+code changed, and the widgets repo did not change.
+
+Before the push: `pnpm typecheck`, `pnpm test` (12 tests) and `pnpm build` (both apps).
+
+| Project | Production | Preview |
+|---|---|---|
+| shell | READY 21 s | READY 18 s |
+| blog | READY 33 s | READY 17 s |
+
+On production after both projects deployed:
+
+```
+/                         x-mfe-zone: shell, card "One page, two domains" links /cross-origin
+/docs/cross-origin        200, x-mfe-zone: blog, eyebrow "MFE Lite · 07 of 09"
+/docs                     nine article links, and a link to /cross-origin
+the nine articles         200 each
+/docs/two-splits          has "Same domain or another domain" and acme-widgets.com/components/reviews
+/cross-origin             data-remote="hello" and data-remote="counter"; links /docs/cross-origin and /lab.html#cross-origin
+/lab.html                 has #cross-origin ("E · A remote on another domain") and the #xo simulation
+/horizontal               data-remote="reactions" and data-remote="latest-posts", as before
+```
+
+The commit touched both apps (`apps/blog` for the docs, `apps/shell` for the home page, `/cross-origin` and the lab), so
+both projects built.
