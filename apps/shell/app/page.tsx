@@ -28,6 +28,7 @@ export default function Home() {
               <ul className="paths" aria-label="Paths the shell answers">
                 <li>/</li>
                 <li>/horizontal</li>
+                <li>/cross-origin</li>
                 <li>everything else</li>
               </ul>
             </div>
@@ -53,7 +54,7 @@ export default function Home() {
       </section>
 
       <h2 className="section-title">Two ways to split</h2>
-      <div className="grid grid-3">
+      <div className="grid grid-2">
         <a href="/blog" className="card link-card">
           <span className="tag">Vertical</span>
           <h3>Whole pages</h3>
@@ -65,6 +66,12 @@ export default function Home() {
           <h3>One page, both apps</h3>
           <p>A shell page with two components from the blog inside it, and one shared ♥ count.</p>
           <span className="go">Open /horizontal →</span>
+        </Link>
+        <Link href="/cross-origin" className="card link-card">
+          <span className="tag">Horizontal · another domain</span>
+          <h3>One page, two domains</h3>
+          <p>A shell page with two components from a third project on its own domain, outside the group.</p>
+          <span className="go">Open /cross-origin →</span>
         </Link>
         <a href="/lab.html" className="card link-card">
           <span className="tag">Lab</span>

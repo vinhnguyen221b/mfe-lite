@@ -68,6 +68,20 @@ export const DOCS: Doc[] = [
       {
         p: "In the store: the home page belongs to `web`, but its cart button and its \"Featured products\" row are built and deployed by `shop`. When the shop team changes the cart button, the home page shows the new one on the next request, and `web` does not redeploy. On Vercel this is done with the `remote-components` library, which is still at 0.x.",
       },
+      { h: "Same domain or another domain" },
+      {
+        p: "The remote does not have to live on the host's domain. The host's server fetches each component by URL, so any site that serves it will do. What changes is the browser's part: the component's JavaScript then comes from another origin.",
+      },
+      {
+        list: [
+          "Same domain: the remote is an app in the group, and `src` is a path such as `/components/cart`. The host's server reaches it through the group's routing, like a visitor, and the browser loads its JavaScript from the same origin. No CORS is involved.",
+          "Another domain: the remote is a project with its own domain, outside the group, and `src` is a full URL such as `https://acme-widgets.com/components/reviews`. No routing file is involved. The library loads the remote's JavaScript with `fetch()`, so the remote must answer with CORS headers that name the host's origin.",
+          "Either way the host renders per request, keeps an error boundary around each slot, and shares React with the remote.",
+        ],
+      },
+      {
+        p: "In the store: a reviews widget comes from another team's project at `acme-widgets.com`. Deploying it touches nothing on `acme.com`, and the project needs no place in the group. The price is the CORS setup. CORS also decides only which pages may run the widget's code in a browser: anyone can still fetch its HTML.",
+      },
       { h: "Three ways to share a piece of UI" },
       {
         list: [
@@ -87,6 +101,7 @@ export const DOCS: Doc[] = [
         list: [
           "Vertical: `/blog` and `/docs` belong to the blog, and every other path belongs to the shell. See \"Routing\" and \"Links and assets across zones\".",
           "Horizontal: the shell's `/horizontal` page holds two components that the blog builds and deploys. See \"One page, two deployments\".",
+          "Horizontal across domains: the shell's `/cross-origin` page holds two components from a third project on its own domain. See \"A remote on another domain\".",
           "A workspace package: `packages/ui`, with the header, `Link` and the badges.",
         ],
       },
@@ -295,6 +310,83 @@ export const DOCS: Doc[] = [
     seeAlso: [
       { href: "/horizontal", label: "The /horizontal page" },
       { href: "/lab.html#horizontal", label: "Lab: the horizontal page, step by step" },
+    ],
+  },
+  {
+    slug: "cross-origin",
+    part: "example",
+    title: "A remote on another domain",
+    summary: "How the shell's /cross-origin page embeds components from a third project on its own domain, outside the group, and the CORS headers that takes.",
+    blocks: [
+      {
+        p: "On `/horizontal` the remote is this blog: an app in the group, reached on the shell's own domain. The shell's `/cross-origin` page embeds two components from a third project, `mfe-lite-widgets`, that lives elsewhere: its own repo, its own Vercel project, its own domain `mfe-lite-widgets.vercel.app`, and no place in the microfrontends group.",
+      },
+      {
+        list: [
+          "`/components/hello`: a Server Component. It arrives as HTML.",
+          "`/components/counter`: a Client Component. It shows where its code comes from and which origin it runs on, and counts clicks once it has hydrated.",
+        ],
+      },
+      { h: "How it is wired" },
+      { p: "The shell uses the same slot as on `/horizontal`, with a full URL as `src`:" },
+      {
+        code: [
+          "// apps/shell/app/cross-origin/page.tsx",
+          "const widgets = process.env.WIDGETS_ORIGIN ?? \"https://mfe-lite-widgets.vercel.app\";",
+          "",
+          "<RemoteSlot from=\"widgets\" src={`${widgets}/components/hello`} label=\"Hello\" />",
+          "<RemoteSlot from=\"widgets\" src={`${widgets}/components/counter`} label=\"Counter\" />",
+        ].join("\n"),
+      },
+      {
+        list: [
+          "The shell's server fetches each component from the widgets' domain directly. No routing file is involved, and requests between servers are not subject to CORS.",
+          "The browser then loads the counter's JavaScript from the widgets' domain. `remote-components` does that with `fetch()`, so the widgets must answer with CORS headers that name the shell's origin.",
+          "A widgets deployment comes from the widgets' own repo. It creates no deployment of the shell or the blog, and the next request to `/cross-origin` shows it.",
+        ],
+      },
+      { h: "The CORS headers" },
+      {
+        p: "The widgets project allows one origin, the shell's, in its `proxy.ts`. The library's middleware does most of the work; two findings took a few more lines:",
+      },
+      {
+        code: [
+          "// mfe-lite-widgets/proxy.ts (shortened)",
+          "const expose = withExposeRemoteComponents(undefined, { cors: { origin: SHELL_ORIGIN } });",
+          "",
+          "export async function proxy(request: NextRequest) {",
+          "  const response = await expose(request);",
+          "  if (!response.headers.has(\"access-control-allow-origin\")) {",
+          "    response.headers.set(\"Access-Control-Allow-Origin\", ALLOWED[0]);",
+          "  }",
+          "  // and Vary: Origin, if it is not there yet",
+          "  return response;",
+          "}",
+          "",
+          "export const config = { matcher: [\"/components/:path*\", \"/_next/static/:path*\"] };",
+        ].join("\n"),
+      },
+      {
+        list: [
+          "Vercel fills in `Access-Control-Allow-Origin: *` on a static file or prerendered page that has none. The library leaves the header out for an origin it does not allow, so at first every origin could read the widgets' JavaScript. Naming the shell's origin whenever the library set nothing closes that: a page on `mfe-lite-blog.vercel.app` is now blocked.",
+          "`Vary: Origin` goes on every response. The library sends it only with its CORS headers, so a copy cached without them could be reused for the shell's CORS fetch, which then fails. It happened locally, where two ports of `localhost` are one site and share the browser's cache; two `*.vercel.app` projects are different sites.",
+        ],
+      },
+      { h: "Good to know" },
+      {
+        list: [
+          "CORS decides which pages may run the widgets' code in a browser. It hides nothing: anyone can open the component URLs, and any server can fetch them.",
+          "Shared at run time: React and Next.js only. The widgets import none of MFE Lite's packages, so this page has no shared like count.",
+          "With the widgets stopped (tested locally), the page still answers and each slot shows its fallback.",
+          "A project outside the group takes no group slot, so the Hobby limit of two projects per group does not apply to it.",
+          "Preview deployments are behind Deployment Protection, so the page is demonstrated on production only.",
+        ],
+      },
+    ],
+    seeAlso: [
+      { href: "/cross-origin", label: "The /cross-origin page" },
+      { href: "https://github.com/vinhnguyen221b/mfe-lite-widgets", label: "The widgets repo" },
+      { href: "/lab.html#cross-origin", label: "Lab: a remote on another domain" },
     ],
   },
   {

@@ -256,6 +256,8 @@ svg .pop{transform-box:fill-box;transform-origin:center}
 .pf-box.good{border-color:var(--info);background:var(--info-soft)}
 .pf-box.bad{border-color:var(--danger);background:var(--danger-soft)}
 .pf-box.shell{border-color:var(--accent);background:var(--accent-soft)}
+.pf-box.ok{border-color:var(--ok);background:var(--ok-soft)}
+.pf-box.warn{border-color:var(--warn);background:var(--warn-soft)}
 .arrow{color:var(--muted);font-weight:600;font-size:1.2rem}
 
 /* nav sim */
@@ -868,6 +870,33 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
     </div>
   </div>
 
+  <div class="subhead" id="cross-origin"><h3><span class="k">E</span>A remote on another domain</h3><p>The remote can also be a project outside the group, on its own domain. MFE Lite's <a href="https://mfe-lite-shell.vercel.app/cross-origin"><code>/cross-origin</code></a> page embeds two components from <code>mfe-lite-widgets.vercel.app</code>. The shell's server fetches their HTML as before; then the browser loads the counter's JavaScript from the other origin, and CORS decides whether the page may use it. Pick the page's origin and the headers the widgets send.</p></div>
+  <div class="prefix" id="xo">
+    <div class="bar-row">
+      <div class="seg" role="group" aria-label="Origin of the page that loads the widget" data-k="page">
+        <button type="button" data-v="shell" aria-pressed="true">Page on the shell</button>
+        <button type="button" data-v="other" aria-pressed="false">Page on another site</button>
+      </div>
+      <div class="seg" role="group" aria-label="Headers the widgets project sends" data-k="rule">
+        <button type="button" data-v="lib" aria-pressed="false">Library only</button>
+        <button type="button" data-v="fix" aria-pressed="true">Library + MFE Lite's proxy</button>
+      </div>
+    </div>
+    <div class="pf-flow">
+      <div class="pf-box" id="xo-a"><small>The browser fetches</small><code>mfe-lite-widgets.vercel.app/_next/static/…/chunk.js</code><code id="xo-origin"></code></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="pf-box" id="xo-b"><small>The widgets answer</small><code id="xo-acao"></code><code id="xo-vary"></code></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="pf-box" id="xo-c"><small>Result</small><span id="xo-res"></span></div>
+    </div>
+    <p class="muted" id="xo-text" style="font-size:.9rem"></p>
+  </div>
+  <div class="grid cols-3">
+    <div class="card"><h3><svg class="ic"><use href="#i-server"/></svg>Server to server: no CORS</h3><p class="muted">While it renders, the shell's server fetches <code>/components/hello</code> and <code>/components/counter</code> from the widgets' domain. CORS is a browser rule, so it plays no part there. It also hides nothing: any server can fetch that HTML.</p></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-layers"/></svg>Vary: Origin, always</h3><p class="muted">If only some responses carry CORS headers, the browser can reuse a copy cached without them for a CORS fetch, which then fails. Two ports of <code>localhost</code>, or <code>www.</code> and <code>widgets.</code> of one domain, share a cache. <code>Vary: Origin</code> on every response keeps the copies apart.</p></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-route"/></svg>No routing file</h3><p class="muted">The widgets are not in the group: no <code>microfrontends.json</code> entry, no asset prefix, no group slot. They deploy from their own repo, and a widgets deploy touches neither the shell nor the blog.</p></div>
+  </div>
+
   <div class="grid cols-4">
     <div class="card"><h3><svg class="ic"><use href="#i-bolt"/></svg>More JavaScript</h3><p class="muted">The cards bring the blog's own JavaScript, about as much again as the shell's own (roughly 190 KB next to 187 KB transferred).</p></div>
     <div class="card"><h3><svg class="ic"><use href="#i-link"/></svg>Plain links in cards</h3><p class="muted">A card cannot know which app its host page belongs to, so its links are plain <code>&lt;a&gt;</code>: a full page load.</p></div>
@@ -961,6 +990,7 @@ svg .st-row.hit .st-hl{fill:var(--warn-soft);stroke:var(--warn)}
     <li><div><b>Keep the shell's proxy off the blog's URLs.</b> Its matcher skips <code>_next/</code>, <code>vc-ap-</code>, <code>/blog</code>, <code>/docs</code> and <code>/components</code>, so it only runs for the shell's own pages.</div></li>
     <li class="h"><div><b>Expose from a path the blog owns.</b> A component lives at <code>/components/&lt;name&gt;</code>, and the routing table gives <code>/components</code> to the blog, so a relative <code>src</code> reaches it through the normal routing.</div></li>
     <li class="h"><div><b>Render the host per request and guard every slot.</b> <code>force-dynamic</code> keeps the shell's build independent of the blog; an error boundary and <code>Suspense</code> around each slot keep a failing card from taking the page down.</div></li>
+    <li class="h"><div><b>A remote on another domain owns its CORS headers.</b> The browser loads its JavaScript with <code>fetch()</code>. Name the host's origin in <code>Access-Control-Allow-Origin</code> on every response, or Vercel answers <code>*</code> for static files, and always send <code>Vary: Origin</code>.</div></li>
     <li class="s"><div><b>List a context module as <code>shared</code> on both sides.</b> Only <code>react</code>, <code>react-dom</code> and <code>next/*</code> are shared by default; anything else exists once per app, so a context there would split. Across full page loads nothing is shared at runtime: save what must survive.</div></li>
     <li class="s"><div><b>Decide where the truth lives before you share anything.</b> The URL, a cookie or a server survive a page load; memory never does. Share memory only between pieces on one page, and treat the shared module as an API between two deployments.</div></li>
   </ol>
@@ -976,7 +1006,13 @@ curl -sI $H/blogroll              | grep x-mfe-zone   # shell (404)
 curl -sI $H/components/reactions  | grep x-mfe-zone   # blog
 
 # /horizontal arrives with both blog cards in its HTML
-curl -s $H/horizontal | grep -o 'data-remote="[a-z-]*"'</code></pre>
+curl -s $H/horizontal | grep -o 'data-remote="[a-z-]*"'
+
+# /cross-origin: two widgets from another domain, whose
+# CORS header names the shell for any other origin too
+curl -s $H/cross-origin | grep -o 'data-remote="[a-z-]*"'
+curl -sI -H 'Origin: https://mfe-lite-blog.vercel.app' \
+  https://mfe-lite-widgets.vercel.app/components/hello | grep -i allow-origin</code></pre>
     </div>
     <div class="card">
       <h3><svg class="ic"><use href="#i-terminal"/></svg>On your machine</h3>
@@ -1035,7 +1071,7 @@ pnpm test    # routing table, proxy matcher, shared likes</code></pre>
 
   /* ---------- tabs (old links #request, #checks, #cheatsheet still land) ---------- */
   const TABS = ['overview', 'vertical', 'horizontal', 'state', 'setup'];
-  const ALIAS = { request: ['vertical'], checks: ['setup', 'try'], cheatsheet: ['setup'], try: ['setup', 'try'], choose: ['overview', 'choose'], 'one-like': ['horizontal', 'one-like'], 'shared-state': ['state'] };
+  const ALIAS = { request: ['vertical'], checks: ['setup', 'try'], cheatsheet: ['setup'], try: ['setup', 'try'], choose: ['overview', 'choose'], 'one-like': ['horizontal', 'one-like'], 'cross-origin': ['horizontal', 'cross-origin'], 'shared-state': ['state'] };
   const tabButtons = $$('nav.tabs button');
   function showTab(raw){
     let name = raw, anchor = null;
@@ -1693,6 +1729,40 @@ it("leaves a consumer from a separate copy disconnected", async () => {
   }
   $$('.seg button', pf).forEach(b => b.addEventListener('click', () => pfRender(b.dataset.v === 'on')));
   pfRender(true);
+
+  /* ---------- a remote on another domain: CORS ---------- */
+  const xo = $('#xo'), XO = { page: 'shell', rule: 'fix' };
+  const SHELL_O = 'https://mfe-lite-shell.vercel.app', OTHER_O = 'https://mfe-lite-blog.vercel.app';
+  function xoRender(){
+    $$('.seg', xo).forEach(g => pressGroup(g, 'v', XO[g.dataset.k]));
+    const fromShell = XO.page === 'shell', fixed = XO.rule === 'fix';
+    $('#xo-origin').textContent = 'Origin: ' + (fromShell ? SHELL_O : OTHER_O);
+    let acao, vary, res, b, c, text;
+    if (fromShell) {
+      acao = 'Access-Control-Allow-Origin: ' + SHELL_O; vary = 'Vary: Origin';
+      res = '<span class="badge ok">200</span> the header names this page: the counter hydrates';
+      b = 'ok'; c = 'ok';
+      text = fixed
+        ? 'The library allows the shell\'s origin and names it. The proxy changes nothing here; it only adds what is missing.'
+        : 'The shell\'s origin is on the library\'s allowlist (REMOTE_COMPONENTS_ALLOWED_ORIGINS), so its middleware names it and adds Vary: Origin.';
+    } else if (!fixed) {
+      acao = 'Access-Control-Allow-Origin: *  (filled in by Vercel)'; vary = 'no Vary: Origin';
+      res = '<span class="badge warn">200</span> any page may use the code';
+      b = 'warn'; c = 'warn';
+      text = 'The library sets no header for an origin it does not allow. Vercel then serves a static file that has none with *, so every site can load the widgets\' code, and the allowlist has no effect.';
+    } else {
+      acao = 'Access-Control-Allow-Origin: ' + SHELL_O; vary = 'Vary: Origin';
+      res = '<span class="badge bad">blocked</span> the header names another origin';
+      b = 'ok'; c = 'bad';
+      text = 'Whenever the library sets nothing, MFE Lite\'s proxy names the shell\'s origin. The browser compares it with this page\'s origin, finds no match and refuses the response: only the shell can run the widgets\' code, which is the intent.';
+    }
+    $('#xo-acao').textContent = acao; $('#xo-vary').textContent = vary; $('#xo-res').innerHTML = res;
+    $('#xo-b').className = 'pf-box ' + b; $('#xo-c').className = 'pf-box ' + c;
+    $('#xo-text').textContent = text;
+    [$('#xo-b'), $('#xo-c')].forEach(el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
+  }
+  $$('.seg', xo).forEach(g => $$('button', g).forEach(btn => btn.addEventListener('click', () => { XO[g.dataset.k] = btn.dataset.v; xoRender(); })));
+  xoRender();
 
   /* ---------- navigation simulator ---------- */
   const NV = { '/': { zone: 'shell', title: 'MFE Lite' }, '/blog': { zone: 'blog', title: 'Blog' }, '/docs': { zone: 'blog', title: 'Docs' }, '/horizontal': { zone: 'shell', title: 'One page, two deployments' } };

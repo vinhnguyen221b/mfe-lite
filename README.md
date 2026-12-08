@@ -2,7 +2,7 @@
 
 The smallest honest demo of [Vercel Microfrontends](https://vercel.com/docs/microfrontends) on the Hobby plan, cost $0.
 
-**Live demo:** https://mfe-lite-shell.vercel.app · **Horizontal page:** https://mfe-lite-shell.vercel.app/horizontal · **Interactive lab:** https://mfe-lite-shell.vercel.app/lab.html
+**Live demo:** https://mfe-lite-shell.vercel.app · **Horizontal page:** https://mfe-lite-shell.vercel.app/horizontal · **Across domains:** https://mfe-lite-shell.vercel.app/cross-origin · **Interactive lab:** https://mfe-lite-shell.vercel.app/lab.html
 
 It shows the four things that matter and nothing else. The first three are the **vertical** split, where each path belongs to one app; the fourth is the **horizontal** split, where one page holds pieces from both apps:
 
@@ -10,6 +10,8 @@ It shows the four things that matter and nothing else. The first three are the *
 2. **Independent deployments**: each app is its own Vercel project with its own builds, deployments and rollbacks; a failed blog build leaves the shell up.
 3. **One routing file**: `microfrontends.json` in the shell lists the paths the blog owns; Vercel applies it before any app code runs.
 4. **One page, two deployments**: the shell's `/horizontal` page embeds two components that the blog project builds and deploys. A blog-only deployment changes them without a shell build. A Like pressed in the blog's component writes into a React context that the shell owns ([shared state](#shared-state-between-zones)).
+
+One more page stretches the fourth across domains: `/cross-origin` embeds two components from a third project, [`mfe-lite-widgets`](https://github.com/vinhnguyen221b/mfe-lite-widgets), which has its own repo and its own domain and is not in the microfrontends group ([a remote on another domain](#a-remote-on-another-domain)).
 
 | App | Package | Role | Paths | Vercel project |
 |---|---|---|---|---|
@@ -55,6 +57,38 @@ What it costs, measured on production:
 - Preview deployments are behind Deployment Protection, and outside production a relative `src` resolves against the branch URL, so `/horizontal` is only demonstrated on production.
 - `remote-components` is a 0.x package; its API may still change.
 
+## A remote on another domain
+
+The remote does not have to be in the group. The shell's `/cross-origin` page embeds `hello` (a Server Component) and `counter` (a Client Component) from **mfe-lite-widgets**: a third Vercel project, built from [its own repo](https://github.com/vinhnguyen221b/mfe-lite-widgets) and served on its own domain, `https://mfe-lite-widgets.vercel.app`. It has no `microfrontends.json` and is not in the group, so on Hobby it takes no group slot.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Shell (mfe-lite-shell.vercel.app)
+  participant W as Widgets (mfe-lite-widgets.vercel.app)
+  B->>S: GET /cross-origin
+  S->>W: GET /components/hello, /components/counter (server to server)
+  W-->>S: the components' HTML
+  S-->>B: one HTML page, both widgets inside
+  B->>W: fetch() the counter's JavaScript, Origin: https://mfe-lite-shell.vercel.app
+  W-->>B: Access-Control-Allow-Origin: https://mfe-lite-shell.vercel.app
+```
+
+| | `/horizontal`: remote in the group | `/cross-origin`: remote on another domain |
+|---|---|---|
+| `src` | relative, `/components/reactions` | absolute, `https://mfe-lite-widgets.vercel.app/components/counter` (`WIDGETS_ORIGIN` overrides the origin) |
+| The shell's server reaches it | through the group's routing, like a visitor | directly; no routing file is involved |
+| The remote's JavaScript | same origin, under the blog's `/vc-ap-<hash>/` prefix | another origin: `remote-components` loads it with `fetch()`, so the remote must answer with CORS headers |
+| A remote-only change | the blog deploys; the shell's deployment is canceled as unaffected | the widgets repo deploys; this repo sees no commit and neither shell nor blog deploys |
+| Shared at run time | React, Next.js and `@mfe-lite/ui/likes-context` | React and Next.js only: the widgets import none of MFE Lite's packages |
+
+The widgets project's `proxy.ts` sets the CORS headers, and two findings shaped it:
+
+- **Vercel fills in `Access-Control-Allow-Origin: *`.** A static file or prerendered page that has no such header is served with `*`. The library's middleware (`withExposeRemoteComponents`) adds the header only for an allowed origin and leaves it out for the rest, so every origin could read the widgets' JavaScript. The proxy now names the shell's origin whenever the library set nothing: a page on any other origin is blocked.
+- **`Vary: Origin` on every response.** The library sends it only with its CORS headers. A copy cached without them, say after a visit to the widgets' own pages, can then be reused for the shell's CORS fetch, which fails. Two `*.vercel.app` projects are different sites and keep separate caches, but a host and a remote on one site do not: `localhost` on two ports, or `www.example.com` and `widgets.example.com`.
+
+CORS decides which pages may run the widgets' code in a browser. It hides nothing: anyone can open `https://mfe-lite-widgets.vercel.app/components/hello`, and any server can fetch it. With the widgets stopped (tested locally), the page still answers and each slot shows its fallback, as on `/horizontal`. Previews are not demonstrated: Deployment Protection blocks the cross-origin fetches there.
+
 ## Which split, and when
 
 Both splits answer one question, how several teams share one site, at a different size of piece.
@@ -70,7 +104,7 @@ A third way needs no microfrontends at all:
 | A change goes live when | Every app that uses it redeploys | That zone deploys | The remote deploys; hosts stay as they are |
 | Cost at run time | None | A full page load at the zone's edge | More JavaScript, and two running apps that depend on each other |
 | Use it for | A design system, a header, helpers | A section with its own team | A piece that sits on many teams' pages |
-| In MFE Lite | `packages/ui`: the header, `Link`, the badges | `/blog` and `/docs` | The two cards on `/horizontal` |
+| In MFE Lite | `packages/ui`: the header, `Link`, the badges | `/blog` and `/docs` | The two cards on `/horizontal`, and the two widgets on `/cross-origin` |
 
 Rule of thumb: take the first of the three that gives the independence you need. That matches Vercel's guidance: start vertical, share code through workspace packages, and reach for horizontal only when a piece must update without redeploying the pages that show it.
 
@@ -141,6 +175,8 @@ curl -sI localhost:3024/components/latest-posts  | grep x-mfe-zone   # blog
 
 Outside Vercel, a relative remote `src` resolves against the local proxy (`http://localhost:3024`), so `/horizontal` needs the proxy running.
 
+`/cross-origin` fetches the production widgets unless `WIDGETS_ORIGIN` says otherwise. Their CORS headers name the production shell only, so on `localhost:3024` the `hello` card renders while the counter's JavaScript is blocked and its slot shows the fallback. To run both sides locally, follow [Run it locally](https://github.com/vinhnguyen221b/mfe-lite-widgets#run-it-locally) in the widgets repo: two `next start` servers, two origins.
+
 ```bash
 pnpm test        # routing contract and shared-likes tests (apps/shell/__tests__/)
 pnpm typecheck
@@ -172,6 +208,8 @@ Against the shell's production domain (`$HOST=https://mfe-lite-shell.vercel.app`
 | One routing file | `curl -sI $HOST/does-not-exist \| grep -E '^HTTP\|x-mfe-zone'` | `404`, `shell`: nobody claims the path, so the default app answers |
 | One page, two deployments | `curl -s $HOST/horizontal \| grep -o 'data-remote="[a-z-]*"'`, then push a change under `apps/blog/app/components` only | both remotes in the HTML; after the blog-only deploy the cards show the change while the shell's deployment is Canceled |
 
+The same split across domains: `curl -s $HOST/cross-origin | grep -o 'data-remote="[a-z-]*"'` prints `hello` and `counter`, and `curl -sI -H 'Origin: https://mfe-lite-blog.vercel.app' https://mfe-lite-widgets.vercel.app/components/hello | grep -i allow-origin` names the shell, not the blog.
+
 Blog assets load under `/vc-ap-<hash>/_next/...`, the hashed prefix `withMicrofrontends` gives the child zone. Shared state is checked in a browser: press Like on `/horizontal` and the header's ♥ count and the shell's panel follow, with the button's `data-store` set to `shell`; reload, open `/blog/hello-world`, then go back Home, and the count stays. Recorded outputs: [EVIDENCE.md](EVIDENCE.md).
 
 ## Gotchas this demo encodes
@@ -181,14 +219,15 @@ Blog assets load under `/vc-ap-<hash>/_next/...`, the hashed prefix `withMicrofr
 - Both `next.config.ts` files wrap the config as `withRemoteComponentsConfig(withMicrofrontends(config), { shared })`, with the same `shared` list on both sides.
 - A link inside an embedded component is a plain `<a>`: the component does not know which zone the host page belongs to.
 - A shared workspace package is bundled once per zone, embedded components included, unless both apps list it in `withRemoteComponentsConfig({ shared })`. Only `@mfe-lite/ui/likes-context` is listed here, so on `/horizontal` the blog's button and the shell use one React context. Across full page loads nothing is shared at runtime: the count is saved in `localStorage`.
-- Hobby: one microfrontends group per team, two projects per group. The embedded components come from the blog, not a third project.
+- Hobby: one microfrontends group per team, two projects per group. The components on `/horizontal` come from the blog, not a third project. A project outside the group, like the widgets on `/cross-origin`, needs no slot.
+- A remote on another domain needs CORS on its JavaScript. On Vercel, set `Access-Control-Allow-Origin` yourself on every response, or Vercel answers `*`, and always send `Vary: Origin`.
 - Vercel skips a project that a commit does not affect (`enableAffectedProjectsDeployments`, on for both projects): a change only under `apps/blog` builds only the blog. A change outside the apps, even a doc at the repo root, builds both, and a commit with no file changes builds neither.
 
 ## Learn more
 
 - [docs/architecture.md](docs/architecture.md): the two splits in theory, request flow, the horizontal page, where shared state can live and cases from real projects, the shared like count, the two projects and their settings, local vs production.
-- [apps/shell/public/lab.html](apps/shell/public/lab.html), live at https://mfe-lite-shell.vercel.app/lab.html: a self-contained interactive lab served by the shell as a static file. It explains how the vertical and the horizontal split are set up and how they work, in five sheets. Overview: a vertical/horizontal explorer and a chooser between a workspace package, a vertical zone and a remote component. Vertical: a request router you can type any path into, the asset prefix, cross-zone navigation. Horizontal: `/horizontal` assembled step by step (with the blog down and an X-ray view), the shared like count, a blog-only deploy. State: five places to keep a shared value and how far each reaches, with five cases from real projects. Setup: a map of every file involved.
-- [slides/](slides/README.md): the 27-slide deck "Microfrontends on Vercel", theory first with a made-up store, then this demo as the example. View it at https://claude.ai/artifact/7ghfQy5MmuoU4tgMAtZ4zD, or open [slides/microfrontends-on-vercel.pptx](slides/microfrontends-on-vercel.pptx) in PowerPoint or Keynote.
+- [apps/shell/public/lab.html](apps/shell/public/lab.html), live at https://mfe-lite-shell.vercel.app/lab.html: a self-contained interactive lab served by the shell as a static file. It explains how the vertical and the horizontal split are set up and how they work, in five sheets. Overview: a vertical/horizontal explorer and a chooser between a workspace package, a vertical zone and a remote component. Vertical: a request router you can type any path into, the asset prefix, cross-zone navigation. Horizontal: `/horizontal` assembled step by step (with the blog down and an X-ray view), the shared like count, a blog-only deploy, and a remote on another domain with its CORS headers. State: five places to keep a shared value and how far each reaches, with five cases from real projects. Setup: a map of every file involved.
+- [slides/](slides/README.md): the 29-slide deck "Microfrontends on Vercel", theory first with a made-up store, then this demo as the example. View it at https://claude.ai/artifact/7ghfQy5MmuoU4tgMAtZ4zD, or open [slides/microfrontends-on-vercel.pptx](slides/microfrontends-on-vercel.pptx) in PowerPoint or Keynote.
 
 ## License
 

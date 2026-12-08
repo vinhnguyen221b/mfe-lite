@@ -68,6 +68,10 @@ export default function CrossOrigin() {
               </p>
             </li>
           </ol>
+          <p className="muted small">
+            How it is wired, and the CORS headers it takes: <a href="/docs/cross-origin">A remote on another domain</a>{" "}
+            in the docs, and the <a href="/lab.html#cross-origin">lab</a>.
+          </p>
         </section>
       </div>
     </>

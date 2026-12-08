@@ -61,7 +61,8 @@ export default function Docs() {
           <strong>One page, two deployments</strong>
           <span>
             The shell&apos;s <a href="/horizontal">/horizontal</a> page embeds two components that this blog project
-            builds and deploys. A Like pressed in one of them also updates the ♥ count in the shell&apos;s header.
+            builds and deploys. A Like pressed in one of them also updates the ♥ count in the shell&apos;s header. Its{" "}
+            <a href="/cross-origin">/cross-origin</a> page does the same with a third project on another domain.
           </span>
         </li>
       </ol>

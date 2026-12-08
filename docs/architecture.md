@@ -9,6 +9,8 @@ The demo shows both ways of splitting a frontend:
 
 - **Vertical**: each path belongs to one app. `/blog` and `/docs` are whole pages from the blog; `/` is a whole page from the shell.
 - **Horizontal**: one page holds pieces from both apps. The shell's `/horizontal` embeds two components that the blog builds and deploys.
+- **Horizontal, across domains**: the shell's `/cross-origin` embeds two components from a third project, `mfe-lite-widgets`, which
+  has its own repo and its own domain and is not in the group.
 
 On `/horizontal` the two apps also share one piece of state, a like count, through one React context; between pages the count is
 saved in the browser.
@@ -99,6 +101,44 @@ browser ◀── one HTML page: the shell's text + both blog components ── 
 - **Independence.** A commit that changes only `apps/blog` builds only the blog; the shell's deployment is canceled as unaffected,
   and the next request to `/horizontal` shows the new blog build (recorded in `EVIDENCE.md`).
 - **Old assets.** Right after a blog deployment, the blog chunk URLs referenced by the previous version of the page still answered 200.
+
+## A remote on another domain
+
+```
+browser ──GET /cross-origin──▶ routing ──▶ shell renders /cross-origin (per request)
+                                             │  slot 1: GET https://mfe-lite-widgets.vercel.app/components/hello    (server to server)
+                                             │  slot 2: GET https://mfe-lite-widgets.vercel.app/components/counter  (server to server)
+                                             ▼
+browser ◀── one HTML page: the shell's text + both widgets ── then fetch()es the counter's JavaScript
+            from mfe-lite-widgets.vercel.app with  Origin: https://mfe-lite-shell.vercel.app
+            and gets  Access-Control-Allow-Origin: https://mfe-lite-shell.vercel.app, Vary: Origin
+```
+
+| Piece | Where | What it does |
+|---|---|---|
+| `app/components/hello/page.tsx` | widgets repo | A Server Component wrapped in `ExposeRemoteComponent` |
+| `app/components/counter/page.tsx` | widgets repo | A Client Component (a counter that also shows which origin it runs on) |
+| `proxy.ts` | widgets repo | CORS for `/components/*` and `/_next/static/*`: the library's allowlist, plus the two fixes below |
+| `apps/shell/app/cross-origin/page.tsx` | shell | The host page, `dynamic = "force-dynamic"`; two `RemoteSlot`s with an absolute `src` from `WIDGETS_ORIGIN`, default `https://mfe-lite-widgets.vercel.app` |
+| `apps/shell/app/horizontal/remote-slot.tsx` | shell | The same slot as on `/horizontal`, with `from="widgets"` for its frame and label |
+
+- **No routing file.** The widgets project is not in the group and has no `microfrontends.json` and no asset prefix. The shell's
+  server fetches the absolute `src` directly; server-to-server requests are not subject to CORS.
+- **CORS in the browser.** `remote-components` loads a remote's JavaScript with `fetch()`, so the widgets must answer with
+  `Access-Control-Allow-Origin` naming the page's origin. `withExposeRemoteComponents` sets it for the origins in
+  `REMOTE_COMPONENTS_ALLOWED_ORIGINS` (here the shell's production origin).
+- **Vercel's `*`.** Vercel serves a static file or prerendered page that has no `Access-Control-Allow-Origin` with `*`. The library
+  leaves the header out for an origin it does not allow, so every origin could read the chunks. The widgets' `proxy.ts` names the
+  first allowed origin whenever the library set nothing; a page on any other origin (checked from `mfe-lite-blog.vercel.app`) is blocked.
+- **`Vary: Origin`.** The library sends it only with its CORS headers. A copy cached without them can be reused for a CORS fetch,
+  which then fails; this happened locally, where two ports of `localhost` are one site and share the browser's cache. The proxy
+  adds `Vary: Origin` to every response. Two `*.vercel.app` projects are different sites, so production was not exposed.
+- **Independence.** The widgets deploy from their own repo: a widgets-only change creates no deployment of the shell or the blog,
+  and the next request to `/cross-origin` shows it.
+- **Shared modules.** React and Next.js only, the library's defaults. The widgets import none of MFE Lite's packages, so there is
+  no shared like count here.
+- **Not shown.** Preview deployments (Deployment Protection blocks the cross-origin fetches), and a host and remote on one site in
+  production, such as `www.example.com` and `widgets.example.com`.
 
 ## Where shared state can live
 
@@ -214,6 +254,10 @@ client-side navigation, into the other zone it becomes a full navigation. `withM
 table at build time (`NEXT_PUBLIC_MFE_CLIENT_CONFIG`), so `Link` knows which zone a path belongs to without a request. Links inside
 an embedded component are plain `<a>` tags: the component cannot know which zone its host page belongs to.
 
+A third project, `mfe-lite-widgets` (https://mfe-lite-widgets.vercel.app), serves the components on `/cross-origin`. It is built
+from its own public repo (https://github.com/vinhnguyen221b/mfe-lite-widgets), deploys on its own, and is not in the group: no
+`microfrontends.json`, no asset prefix, local port 3002.
+
 ## The shell's proxy matcher
 
 The shell's `proxy.ts` uses the catch-all `/((?!_next/|vc-ap-|favicon.ico|blog/|blog$|docs/|docs$|components/|components$).*)`.
@@ -231,11 +275,13 @@ Rules it follows (checked by `apps/shell/__tests__/routing.test.ts`):
 | Missing app | `development.fallback` points the shell at `mfe-lite-shell.vercel.app` | n/a |
 | Env injection | `withMicrofrontends` injects `MFE_CONFIG`, `NEXT_PUBLIC_MFE_CURRENT_APPLICATION`, `NEXT_PUBLIC_MFE_CLIENT_CONFIG` | same, at build time on Vercel |
 | Embedded components | fetched from `http://localhost:3024/components/…` | fetched from `https://mfe-lite-shell.vercel.app/components/…` (preview deployments use their branch URL, which is behind Deployment Protection) |
+| Widgets on `/cross-origin` | `https://mfe-lite-widgets.vercel.app` unless `WIDGETS_ORIGIN` is set; production CORS allows only the production shell | `https://mfe-lite-widgets.vercel.app` |
 
 ## Hobby limits that shaped the demo
 
 - One microfrontends group per account and two projects per group (the first two are free). The `mfe-lite` group currently
-  holds the account's only slot, so the embedded components come from the blog rather than a third project.
+  holds the account's only slot, so the components on `/horizontal` come from the blog rather than a third project. A project
+  outside the group needs no slot: the widgets on `/cross-origin` come from one.
 - `create-group` must list the default app among `--project` too.
 - A CLI deploy must run from the repo root (`vercel deploy --prod --project <name>`), or the upload lacks the monorepo root.
 - No Skew Protection on Hobby: nothing pins an open page to the deployment it was loaded from.
