@@ -1,0 +1,26 @@
+<section id="saved" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">MFE Lite · shared state</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">Shared on a page, saved between pages</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px">
+<div style="width:1000px;display:flex;flex-direction:column">
+<table style="font-family:'Geist', Arial, sans-serif;font-size:26px;color:#171717">
+<tr style="background:#0A0A0A"><th style="width:38%;color:#FFFFFF">Where you look</th><th style="width:62%;color:#FFFFFF">Where the number comes from</th></tr>
+<tr><td><b>The same page, both apps</b></td><td>Shared. One React context: it changes at once and is sent nowhere</td></tr>
+<tr style="background:#F5F5F5"><td><b>Another page, in either app</b></td><td>Saved. The new page’s provider reads what this browser stored</td></tr>
+<tr><td><b>Another tab</b></td><td>Saved. The browser’s storage event tells that tab to read again</td></tr>
+<tr style="background:#F5F5F5"><td><b>Another browser, another visitor</b></td><td>Neither. The demo has no server, so each browser keeps its own count</td></tr>
+</table>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px;background:#0A0A0A;border-radius:12px;padding:40px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#A1A1A1">In production</p>
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#FFFFFF">Put the count behind an API</h3>
+<p style="font-size:26px;line-height:1.4;color:#A1A1A1">The owning team serves it: here the blog, for example at /api/likes. The shell calls that API on the shared domain. Layouts render the count on the server. The shared context stays, as the copy on the page.</p>
+</div>
+</div>
+<div style="flex:1"></div>
+<p style="font-size:32px;color:#0A0A0A;background:#F5F5F5;border-radius:10px;padding:20px 32px"><b>The rule:</b> decide where the truth lives first, then how each page gets a copy.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1400px;font-size:24px;color:#666666">The demo saves to localStorage, key mfe-lite:likes · the production column is a design, not built</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">23</p>
+</section>

@@ -1,0 +1,51 @@
+<section id="vertical" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<!-- Page1 128,316,416,280  Page2 752,316,416,280  Page3 1376,316,416,280 -->
+<div style="position:absolute;left:128px;top:316px;width:416px;height:280px;background:#0A0A0A;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#EDEDED">/</p>
+<div style="flex:1;background:#0068D6;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:36px;font-weight:600;color:#FFFFFF">web</p>
+<p style="font-size:24px;color:#FFFFFF">renders the whole page</p>
+</div>
+</div>
+<div style="position:absolute;left:752px;top:316px;width:416px;height:280px;background:#0A0A0A;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#EDEDED">/shop</p>
+<div style="flex:1;background:#F5A623;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:36px;font-weight:600;color:#0A0A0A">shop</p>
+<p style="font-size:24px;color:#0A0A0A">renders the whole page</p>
+</div>
+</div>
+<div style="position:absolute;left:1376px;top:316px;width:416px;height:280px;background:#0A0A0A;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#EDEDED">/shop/shoes</p>
+<div style="flex:1;background:#F5A623;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:36px;font-weight:600;color:#0A0A0A">shop</p>
+<p style="font-size:24px;color:#0A0A0A">renders the whole page</p>
+</div>
+</div>
+<x-connector x1="544" y1="456" x2="752" y2="456" head="end" style="color:#0A0A0A;border-width:3px"></x-connector>
+<x-connector x1="1168" y1="456" x2="1376" y2="456" head="end" style="color:#0A0A0A;border-width:3px"></x-connector>
+<p style="position:absolute;left:544px;top:404px;width:208px;font-size:24px;font-weight:600;color:#0A0A0A;text-align:center">full page load</p>
+<p style="position:absolute;left:544px;top:476px;width:208px;font-size:24px;color:#666666;text-align:center">another app</p>
+<p style="position:absolute;left:1168px;top:404px;width:208px;font-size:24px;font-weight:600;color:#0A0A0A;text-align:center">client-side</p>
+<p style="position:absolute;left:1168px;top:476px;width:208px;font-size:24px;color:#666666;text-align:center">same app</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Vertical · the idea</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">Every page has one owner</h2>
+</div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0A0A0A;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">How it is composed</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">A router in front of the apps picks one app for each request, by path. That app returns the whole document.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0068D6;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">What the apps share</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">A domain, so cookies and browser storage. Code only at build time, through packages. No memory at run time.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #F5A623;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Where it fits</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Teams that own whole sections: marketing, docs, dashboard, checkout. Not pages built from several teams’ parts.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1400px;font-size:24px;color:#666666">Also called multi-zone or route-based composition · example: an online store with a site (web) and a shop</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">05</p>
+</section>

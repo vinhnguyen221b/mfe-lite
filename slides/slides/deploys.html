@@ -1,0 +1,29 @@
+<section id="deploys" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Vertical · on Vercel</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">Each project ships alone</h2>
+</div>
+<table style="font-family:'Geist', Arial, sans-serif;font-size:28px;color:#171717">
+<tr style="background:#0A0A0A"><th style="width:36%;color:#FFFFFF">A push that changes</th><th style="width:32%;color:#A1A1A1">web</th><th style="width:32%;color:#F5A623">shop</th></tr>
+<tr><td><b>Only apps/shop</b></td><td>Skipped. Keeps serving what it has</td><td>Builds and goes live</td></tr>
+<tr style="background:#F5F5F5"><td><b>A package both apps use</b></td><td>Builds and goes live</td><td>Builds and goes live</td></tr>
+<tr><td><b>Only apps/web</b></td><td>Builds and goes live</td><td>Skipped. Keeps serving what it has</td></tr>
+</table>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0A0A0A;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Its own pipeline</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Each app is a Vercel project with its own builds, deployments and rollbacks.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0068D6;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Skipping is a setting</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Vercel skips a project that a commit does not affect. One setting per project; no ignore script.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #F5A623;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Skipped is not down</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">A skipped project builds nothing and keeps answering from its current deployment.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1500px;font-size:24px;color:#666666">One monorepo, one Vercel project per app · a skipped build shows as Canceled in the dashboard</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">09</p>
+</section>

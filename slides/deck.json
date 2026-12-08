@@ -1,0 +1,79 @@
+{
+  "v": 4,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-01T09:00:00Z"
+  },
+  "lists": "css",
+  "title": "Microfrontends on Vercel",
+  "order": [
+    "cover",
+    "problem",
+    "fit",
+    "patterns",
+    "vertical",
+    "compose",
+    "order",
+    "crossing",
+    "deploys",
+    "envs",
+    "horizontal",
+    "remote",
+    "choose",
+    "state",
+    "cases",
+    "meet",
+    "claims",
+    "domain",
+    "ships",
+    "zones",
+    "assemble",
+    "likes",
+    "saved",
+    "demo",
+    "proof",
+    "costs",
+    "gotchas"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Why microfrontends, and when not to use them",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Theory, vertical split: the idea, then how Vercel routes, links, deploys and previews it",
+      "start": "patterns"
+    },
+    "s3": {
+      "description": "Theory, horizontal split: the idea, remote components, and choosing between the three ways to share UI",
+      "start": "horizontal"
+    },
+    "s5": {
+      "description": "Theory, shared state: where it can live, and five cases in practice",
+      "start": "state"
+    },
+    "s7": {
+      "description": "The example: MFE Lite, five claims, and one slide that checks each",
+      "start": "meet"
+    },
+    "s6": {
+      "description": "Live demo, then the scoreboard: five claims, five checks",
+      "start": "demo"
+    },
+    "s4": {
+      "description": "Trade-offs and lessons from the build",
+      "start": "costs"
+    }
+  },
+  "faces": {
+    "geist": {
+      "family": "Geist",
+      "href": "https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap"
+    },
+    "geist-mono": {
+      "family": "Geist Mono",
+      "href": "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&display=swap"
+    }
+  },
+  "designSystems": []
+}

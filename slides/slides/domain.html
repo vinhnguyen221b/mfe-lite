@@ -1,0 +1,45 @@
+<section id="domain" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<!-- Browser 128,420,280,120  Routing 520,375,520,210  Shell 1200,290,592,140  Blog 1200,540,592,140 -->
+<div style="position:absolute;left:128px;top:420px;width:280px;height:120px;background:#FFFFFF;border:2px solid #0A0A0A;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;color:#0A0A0A">Browser</p>
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#4D4D4D">GET /docs</p>
+</div>
+<div style="position:absolute;left:520px;top:375px;width:520px;height:210px;background:#0A0A0A;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:28px;color:#FFFFFF">mfe-lite-shell.vercel.app</p>
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;color:#A1A1A1">Vercel routing</p>
+<p style="font-size:24px;color:#A1A1A1">reads microfrontends.json</p>
+</div>
+<div style="position:absolute;left:1200px;top:290px;width:592px;height:140px;background:#0068D6;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;color:#FFFFFF">shell · default app</p>
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#FFFFFF">/ · everything unclaimed</p>
+</div>
+<div style="position:absolute;left:1200px;top:540px;width:592px;height:140px;background:#F5A623;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 32px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;color:#0A0A0A">blog · child app</p>
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#0A0A0A">/blog/* · /docs/*</p>
+</div>
+<x-connector x1="408" y1="480" x2="520" y2="480" head="end" style="color:#0A0A0A;border-width:3px"></x-connector>
+<x-connector x1="1040" y1="430" x2="1200" y2="360" route="elbow" head="end" style="color:#0A0A0A;border-width:3px"></x-connector>
+<x-connector x1="1040" y1="530" x2="1200" y2="610" route="elbow" head="end" style="color:#0A0A0A;border-width:3px"></x-connector>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">MFE Lite · vertical</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">One address, two apps answer</h2>
+</div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0A0A0A;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Group mfe-lite</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Two Vercel projects on one domain. Hobby allows one group of two projects.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #0068D6;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">shell</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Owns the domain and microfrontends.json; answers /, /horizontal and the rest.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border-top:2px solid #F5A623;padding:20px 0 0 0">
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">blog</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Answers /blog, /docs and /components. Visitors never see its own domain.</p>
+</div>
+</div>
+<p style="position:absolute;right:128px;top:124px;width:320px;font-size:24px;font-weight:600;color:#FFFFFF;background:#0A0A0A;border-radius:48px;padding:10px 24px;text-align:center">Claim 1 · One domain</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1500px;font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#0A0A0A"><b>Check 1</b> curl -sI $H/docs | grep x-mfe-zone → blog</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">18</p>
+</section>

@@ -1,0 +1,16 @@
+<section id="gotchas" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Lessons</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">What broke while building it</h2>
+</div>
+<table style="font-family:'Geist', Arial, sans-serif;font-size:28px;color:#171717">
+<tr style="background:#0A0A0A"><th style="width:44%;color:#FFFFFF">Symptom</th><th style="width:56%;color:#FFFFFF">Cause and fix</th></tr>
+<tr><td>“You’ve reached the microfrontends group limit for Hobby”</td><td>One group per Hobby team. A second experiment means deleting the first group.</td></tr>
+<tr style="background:#F5F5F5"><td>“Default app must be one of the selected projects”</td><td>create-group must list the default app in --project too.</td></tr>
+<tr><td>/docs answers 404 after the group exists</td><td>Deployments built before the group ignore microfrontends.json. Redeploy both once.</td></tr>
+<tr style="background:#F5F5F5"><td>The shell swallows child paths or assets</td><td>The proxy matcher must exclude _next/, vc-ap- and every child path. A contract test checks it.</td></tr>
+<tr><td>“Root Directory does not exist” on a CLI deploy</td><td>Run vercel deploy from the repo root, not from apps/&lt;app&gt;.</td></tr>
+</table>
+<p style="position:absolute;left:128px;bottom:64px;width:1400px;font-size:24px;color:#666666">All five hit on 2026-10-26 and recorded in EVIDENCE.md and the README</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">27</p>
+</section>

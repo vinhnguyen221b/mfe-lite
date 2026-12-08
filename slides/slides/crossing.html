@@ -1,0 +1,30 @@
+<section id="crossing" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Vertical · on Vercel</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">Crossing between zones</h2>
+</div>
+<div style="flex:1;display:flex;flex-direction:row;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFFFF;border-top:3px solid #0068D6;border-radius:0px;padding:32px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Links · the shared header</p>
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Same zone: client-side. Other zone: full load.</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">The shared header’s Link knows the routing table, baked in at build time.</p>
+<div style="background:#0A0A0A;border-radius:8px;padding:24px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;color:#EDEDED;white-space:nowrap">import { Link } from<br>&#160;&#160;"@vercel/microfrontends/next/client";<br><br>&lt;Link href=<span style="color:#F5A623">"/shop"</span>&gt;Shop&lt;/Link&gt;</p>
+</div>
+<div style="flex:1"></div>
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#0A0A0A">on <span style="color:#0068D6">/</span>: /shop, /cart → <span style="color:#A35200">&lt;a&gt;</span>, full page load</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FFFFFF;border-top:3px solid #F5A623;border-radius:0px;padding:32px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#A35200">Assets · withMicrofrontends</p>
+<h3 style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Each app’s files under its own path</h3>
+<p style="font-size:28px;line-height:1.4;color:#4D4D4D">Both apps want /_next/. The child gets a hashed prefix that Vercel routes to it.</p>
+<div style="background:#0A0A0A;border-radius:8px;padding:24px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;line-height:1.5;color:#EDEDED;white-space:nowrap"><span style="color:#A1A1A1">/_next/static/…</span><br>&#160;&#160;web, the default app<br><span style="color:#F5A623">/vc-ap-&lt;hash&gt;/_next/static/…</span><br>&#160;&#160;shop, the child app</p>
+</div>
+<div style="flex:1"></div>
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;color:#0A0A0A">GET /vc-ap-&lt;hash&gt;/… → <span style="color:#A35200">shop</span></p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1400px;font-size:24px;color:#666666">PrefetchCrossZoneLinks lets the browser prefetch the other zone’s pages before the click.</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">08</p>
+</section>

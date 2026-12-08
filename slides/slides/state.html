@@ -1,0 +1,73 @@
+<section id="state" data-transition="fade" style="background:#FFFFFF;color:#171717;font-family:'Geist', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<!-- Boundary line 938,330,4,412 : centre of the bar area (520 to 1360) -->
+<div style="position:absolute;left:938px;top:330px;width:4px;height:412px;background:#A1A1A1;border-radius:2px"></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Shared state · the idea</p>
+<h2 style="font-family:'Geist', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#0A0A0A;letter-spacing:-2px">What crosses a zone boundary</h2>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px"></div>
+<div style="flex:1;display:flex;flex-direction:row;align-items:center">
+<p style="flex:1;font-size:24px;font-weight:600;color:#0068D6;text-align:center">a page from web</p>
+<p style="width:220px;font-size:24px;font-weight:600;color:#0A0A0A;text-align:center">full page load</p>
+<p style="flex:1;font-size:24px;font-weight:600;color:#A35200;text-align:center">a page from the shop</p>
+</div>
+<p style="width:400px;font-family:'Geist Mono', 'Courier New', monospace;font-size:24px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:#666666">Good for</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Memory</p>
+<p style="font-size:24px;color:#666666">React state and context</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row;gap:48px">
+<p style="flex:1;font-size:24px;color:#FFFFFF;background:#0068D6;border-radius:8px;padding:16px 24px">ends with the page</p>
+<p style="flex:1;font-size:24px;color:#0A0A0A;background:#F5A623;border-radius:8px;padding:16px 24px">starts empty</p>
+</div>
+<p style="width:400px;font-size:26px;line-height:1.3;color:#4D4D4D">Live UI state on one page</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">URL</p>
+<p style="font-size:24px;color:#666666">path and query string</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row">
+<p style="flex:1;font-size:24px;color:#FFFFFF;background:#0A0A0A;border-radius:8px;padding:16px 24px">travels with every link</p>
+</div>
+<p style="width:400px;font-size:26px;line-height:1.3;color:#4D4D4D">Filters, selection, deep links</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Browser storage</p>
+<p style="font-size:24px;color:#666666">localStorage, IndexedDB</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row">
+<p style="flex:1;font-size:24px;color:#FFFFFF;background:#0A0A0A;border-radius:8px;padding:16px 24px">one origin, so client code in every zone reads it</p>
+</div>
+<p style="width:400px;font-size:26px;line-height:1.3;color:#4D4D4D">Preferences, drafts</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Cookie</p>
+<p style="font-size:24px;color:#666666">on the shared domain</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row">
+<p style="flex:1;font-size:24px;color:#FFFFFF;background:#0A0A0A;border-radius:8px;padding:16px 24px">sent to every zone’s server with each request</p>
+</div>
+<p style="width:400px;font-size:26px;line-height:1.3;color:#4D4D4D">Session, language, theme</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px">
+<div style="width:360px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'Geist', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.2;color:#0A0A0A">Server</p>
+<p style="font-size:24px;color:#666666">an API in front of a database</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row">
+<p style="flex:1;font-size:24px;color:#FFFFFF;background:#0A0A0A;border-radius:8px;padding:16px 24px">any zone, any device, any visitor</p>
+</div>
+<p style="width:400px;font-size:26px;line-height:1.3;color:#4D4D4D">The source of truth</p>
+</div>
+</div>
+<p style="font-size:32px;line-height:1.3;color:#0A0A0A;background:#F5F5F5;border-radius:10px;padding:20px 32px"><b>Between zones,</b> memory never crosses. <b>On one page,</b> two apps share memory only through a module both load as one copy.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1400px;font-size:24px;color:#666666">Every zone answers on one domain, so the zones are one origin for cookies and storage</p>
+<p style="position:absolute;right:128px;bottom:64px;width:120px;font-size:24px;color:#666666;text-align:right">14</p>
+</section>
