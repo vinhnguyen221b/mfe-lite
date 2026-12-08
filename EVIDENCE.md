@@ -514,3 +514,82 @@ the six MFE Lite articles 200 each
 ```
 
 The commit touched both apps (`apps/blog` for the docs, `apps/shell` for the lab), so both projects built.
+
+## Cross-origin remote: widgets on another domain (2026-12-08)
+
+Question: can a host page on one domain load remote components from a project on another domain? A third project,
+`mfe-lite-widgets`, lives in its own public repository (https://github.com/vinhnguyen221b/mfe-lite-widgets) and its own
+Vercel project, outside the microfrontends group (the Hobby group still holds only the shell and the blog). It serves
+`/components/hello` (Server Component) and `/components/counter` (Client Component) at https://mfe-lite-widgets.vercel.app.
+The shell's new page `/cross-origin` (commit `bb05e00`) embeds both by absolute URL. No `microfrontends.json` entry and
+no asset prefix are involved.
+
+Widgets commits: `cffc056` (first version), `ae7fe9e` (CORS fix below), `c075ec4` (v1 → v2).
+
+### Locally (`next start`, shell on 3100, widgets on 3002: two origins)
+
+```
+$ pnpm test      → 12 passed (routing now lists /cross-origin as a shell path)
+$ pnpm typecheck / pnpm build → pass (shell, blog, widgets)
+```
+
+| Check | Result |
+|---|---|
+| shell SSR | both widgets in the HTML; the counter says "not hydrated yet" |
+| browser | widgets CSS and 10 JS chunks fetched from the other origin; counter hydrates, 3 real clicks → 3 |
+| shell served from a third origin (`[::1]:3100`) | Hello still rendered (server HTML); the counter's chunks blocked by CORS, slot shows its fallback |
+| widgets stopped | `/cross-origin` 200, both slots show their fallback |
+
+Finding: the library sends `Vary: Origin` only together with its CORS headers. After the browser had loaded the widgets'
+own pages (no `Origin` header), the shell's CORS fetches of the same immutable chunks reused those cached copies without
+`Access-Control-Allow-Origin`, and all of them were blocked. `localhost:3002` and `localhost:3100` are one site, so they
+share a cache partition, as `www.example.com` and `widgets.example.com` would. The widgets' `proxy.ts` now always adds
+`Vary: Origin`; with the widgets' pages visited first, the shell still hydrated. (Two `*.vercel.app` projects are
+different sites, so production is not exposed to this.)
+
+### Production
+
+| Push | Shell | Blog | Widgets |
+|---|---|---|---|
+| widgets `cffc056` | – | – | Production READY 29 s |
+| widgets `ae7fe9e` | – | – | Production READY 17 s |
+| mfe-lite `bb05e00` (apps/shell only) | Production READY 23 s, Preview 20 s | Canceled | – |
+| widgets `c075ec4` | no deployment | no deployment | Production READY 17 s |
+
+Finding: on Vercel, a static file or prerendered page that has no `Access-Control-Allow-Origin` header is served with
+`Access-Control-Allow-Origin: *` (the shell's own chunks show it too). The library sets no header for an origin it does
+not allow, so after `cffc056` every origin could read the widgets' chunks:
+
+```
+chunk, Origin: https://mfe-lite-shell.vercel.app   access-control-allow-origin: https://mfe-lite-shell.vercel.app
+chunk, Origin: https://evil.example                access-control-allow-origin: *
+```
+
+`ae7fe9e` makes `proxy.ts` name the first allowed origin whenever the library set none:
+
+```
+chunk (/_next/static/immutable/...), Origin shell   allow-origin: https://mfe-lite-shell.vercel.app, vary: Origin
+chunk, Origin https://evil.example                  allow-origin: https://mfe-lite-shell.vercel.app
+chunk, no Origin                                    allow-origin: https://mfe-lite-shell.vercel.app
+/components/counter, Origin evil                    allow-origin: https://mfe-lite-shell.vercel.app, x-frame-options: DENY
+preflight, Origin evil                              200, allow-origin: https://mfe-lite-shell.vercel.app
+/ (not matched by proxy.ts)                         allow-origin: *
+```
+
+`proxy.ts` does run for `/_next/static/immutable/*` on Vercel (its `x-frame-options` and `Vary: Origin` are there).
+
+In a browser:
+
+| # | Step | Result |
+|---|---|---|
+| 1 | open https://mfe-lite-shell.vercel.app/cross-origin | both widgets; counter "Code from mfe-lite-widgets.vercel.app · Running on https://mfe-lite-shell.vercel.app"; 13 requests to the widgets domain; no console errors |
+| 2 | three real clicks on the counter | 3 |
+| 3 | client-side navigation from `/` to `/cross-origin` | same document; both widgets, counter hydrated; the component HTML came inside the shell's RSC payload, not from the browser |
+| 4 | on https://mfe-lite-blog.vercel.app, `fetch()` a widgets chunk | blocked: the header names the shell, not the blog; the widgets' `/` (not matched) reads fine |
+| 5 | after widgets `c075ec4` | both cards say v2 with no shell deployment; counter still counts; no console errors |
+
+After `c075ec4`, all nine chunk URLs of the v1 counter page still answered 200 on the production domain; v2 changed two
+chunks.
+
+Not covered: preview deployments (Deployment Protection blocks cross-origin fetches there); widgets-down on production;
+a same-site production pair (e.g. `www.` and `widgets.` of one domain).
