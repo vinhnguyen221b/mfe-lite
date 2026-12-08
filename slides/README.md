@@ -19,6 +19,5 @@ The theory uses a made-up store, `acme.com`, with a `web` app and a `shop` app. 
 ## Files
 
 - `microfrontends-on-vercel.pptx`: the same 27 slides as a 16:9 PowerPoint file, for reports and offline use. Each slide is a picture of the rendered slide, so the text in it cannot be edited.
-- `deck.json`: the title, the slide order, the sections and the fonts.
 
 The slides themselves live in the deck at the link above; the PowerPoint file is a snapshot of them.
