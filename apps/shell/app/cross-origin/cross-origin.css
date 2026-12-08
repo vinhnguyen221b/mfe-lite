@@ -1,0 +1,17 @@
+/* Only /cross-origin needs these: the widgets project's colour, for its slots and legend swatch.
+   Kept out of the shared stylesheet so the blog zone is not rebuilt for them. */
+
+:root {
+  --widgets: #107d32;
+  --widgets-tint: rgb(16 125 50 / 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --widgets: #4cc764;
+    --widgets-tint: rgb(76 199 100 / 0.1);
+  }
+}
+
+.swatch[data-zone="widgets"] { border: 1.5px dashed var(--widgets); background: var(--widgets-tint); }
+.slot[data-from="widgets"] { border-color: var(--widgets); background: var(--widgets-tint); }
+.slot[data-from="widgets"] > .tag { color: var(--widgets); }

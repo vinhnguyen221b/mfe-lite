@@ -6,7 +6,7 @@ import { config as proxyConfig } from "../proxy";
 
 const CONFIG = "./microfrontends.json";
 
-const SHELL_PATHS = ["/", "/does-not-exist", "/lab.html", "/horizontal"];
+const SHELL_PATHS = ["/", "/does-not-exist", "/lab.html", "/horizontal", "/cross-origin"];
 const BLOG_PATHS = [
   "/blog",
   "/blog/hello-world",
