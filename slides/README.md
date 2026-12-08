@@ -20,6 +20,5 @@ The theory uses a made-up store, `acme.com`, with a `web` app and a `shop` app. 
 
 - `microfrontends-on-vercel.pptx`: the same 27 slides as a 16:9 PowerPoint file, for reports and offline use. Each slide is a picture of the rendered slide, so the text in it cannot be edited.
 - `deck.json`: the title, the slide order, the sections and the fonts.
-- `slides/<id>.html`: one file per slide, a 1920×1080 `<section>` with inline styles. The file name is the slide's id in `deck.json`.
 
-`deck.json` and `slides/` are the deck's source files, without speaker notes. They are fragments, not standalone pages: the link above renders them. Rebuild the PowerPoint file after the slides change.
+The slides themselves live in the deck at the link above; the PowerPoint file is a snapshot of them.

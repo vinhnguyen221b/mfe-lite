@@ -188,7 +188,7 @@ Blog assets load under `/vc-ap-<hash>/_next/...`, the hashed prefix `withMicrofr
 
 - [docs/architecture.md](docs/architecture.md): the two splits in theory, request flow, the horizontal page, where shared state can live and cases from real projects, the shared like count, the two projects and their settings, local vs production.
 - [apps/shell/public/lab.html](apps/shell/public/lab.html), live at https://mfe-lite-shell.vercel.app/lab.html: a self-contained interactive lab served by the shell as a static file. It explains how the vertical and the horizontal split are set up and how they work, in five sheets. Overview: a vertical/horizontal explorer and a chooser between a workspace package, a vertical zone and a remote component. Vertical: a request router you can type any path into, the asset prefix, cross-zone navigation. Horizontal: `/horizontal` assembled step by step (with the blog down and an X-ray view), the shared like count, a blog-only deploy. State: five places to keep a shared value and how far each reaches, with five cases from real projects. Setup: a map of every file involved.
-- [slides/](slides/README.md): the source of the 27-slide deck "Microfrontends on Vercel", theory first with a made-up store, then this demo as the example. View it at https://claude.ai/artifact/7ghfQy5MmuoU4tgMAtZ4zD, or open [slides/microfrontends-on-vercel.pptx](slides/microfrontends-on-vercel.pptx) in PowerPoint or Keynote.
+- [slides/](slides/README.md): the 27-slide deck "Microfrontends on Vercel", theory first with a made-up store, then this demo as the example. View it at https://claude.ai/artifact/7ghfQy5MmuoU4tgMAtZ4zD, or open [slides/microfrontends-on-vercel.pptx](slides/microfrontends-on-vercel.pptx) in PowerPoint or Keynote.
 
 ## License
 
